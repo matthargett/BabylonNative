@@ -1,0 +1,39 @@
+# Fork-only: builds and runs just the JsRuntimeHost and UrlLib unit tests on Windows.
+name: Fork Win32 component tests
+
+on:
+  push:
+    branches: [ci-win32-*]
+  workflow_dispatch:
+
+env:
+  npm_config_fetch_retries: '5'
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Configure
+        shell: cmd
+        run: cmake -B build -A x64 -D GRAPHICS_API=D3D11
+
+      - name: Build
+        shell: cmd
+        run: cmake --build build --config RelWithDebInfo --target JsRuntimeHostUnitTests UrlLibTests -- /m
+
+      - name: UrlLib Unit Tests
+        if: ${{ !cancelled() }}
+        shell: cmd
+        run: |
+          cd build\Dependencies\UrlLib\Tests\RelWithDebInfo
+          UrlLibTests
+
+      - name: JsRuntimeHost Unit Tests
+        if: ${{ !cancelled() }}
+        shell: cmd
+        run: |
+          cd build\Dependencies\JsRuntimeHost\Tests\UnitTests\RelWithDebInfo
+          JsRuntimeHostUnitTests
