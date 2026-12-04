@@ -85,8 +85,15 @@ TEST(NativeXrRigidTransform, RejectsBoxedBigIntMembers)
         let readAfterBigInt = false;
         let caught;
         try { new XRRigidTransform({x: Object(BigInt(1)), get y() { readAfterBigInt = true; return 0; }}); } catch (e) { caught = e; }
-        caught instanceof TypeError && !readAfterBigInt
-    )"));
+)"
+#if defined(JSRUNTIMEHOST_NAPI_ENGINE_JSI)
+        // V8JSI 0.64 reports an exception thrown by a function it calls as a new Error carrying
+        // the original's stack text (V8Runtime::ReportException), so only the message is a TypeError.
+        R"(caught instanceof Error && /^TypeError\b/.test(caught.message) && !readAfterBigInt)"
+#else
+        R"(caught instanceof TypeError && !readAfterBigInt)"
+#endif
+        ));
 }
 
 #if !defined(JSRUNTIMEHOST_NAPI_ENGINE_JSI)
