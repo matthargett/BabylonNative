@@ -83,9 +83,10 @@ TEST(NativeXrRigidTransform, RejectsBoxedBigIntMembers)
         GTEST_SKIP() << "This engine has no BigInt.";
     }
 #if defined(JSRUNTIMEHOST_NAPI_ENGINE_JSI)
-    // V8JSI 0.64 reports an exception thrown by a function it calls as a new Error carrying the
-    // original's stack text (V8Runtime::ReportException), so only the message is a TypeError's.
-    constexpr const char* isTypeError{"caught instanceof Error && /^TypeError\\b/.test(caught.message)"};
+    // V8JSI 0.64 reports an exception thrown by a function it calls as a new Error whose message is
+    // V8's report of it, "Uncaught TypeError: ..." (V8Runtime::ReportException), so only the message
+    // names the TypeError.
+    constexpr const char* isTypeError{"caught instanceof Error && /\\bTypeError: /.test(caught.message)"};
 #else
     constexpr const char* isTypeError{"caught instanceof TypeError"};
 #endif
